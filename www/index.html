@@ -7,6 +7,16 @@
   <meta name="msapplication-tap-highlight" content="no" />
   <title>Clasificación de los peques</title>
 
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#3880ff" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Peques" />
+
   <!-- Ionic (componentes web vía CDN). Lista para empaquetar como app móvil con Capacitor. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@7/css/ionic.bundle.css" />
   <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@7/dist/ionic/ionic.esm.js"></script>
@@ -590,6 +600,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderAll();
   subscribeRealtime();
 });
+</script>
+
+<!-- Registro del Service Worker (solo en https/localhost; en file:// se ignora) -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .catch((e) => console.warn('Service worker no registrado:', e));
+    });
+  }
 </script>
 </body>
 </html>
