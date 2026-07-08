@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Carpetas de compilación de Capacitor (se generan al crear la app móvil)
+android/
+ios/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Copias de seguridad exportadas desde la app
+clasificacion_*.json
+
+# Archivo temporal de prueba
+_synctest.txt

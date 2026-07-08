@@ -1,0 +1,14 @@
+{
+  "name": "clasificacion-peques",
+  "version": "1.0.0",
+  "description": "App para gestionar los puntos y el ranking de comportamiento de los hijos",
+  "private": true,
+  "scripts": {
+    "serve": "npx --yes serve www",
+    "cap:init": "npx --yes @capacitor/cli init \"Clasificacion\" \"com.familia.clasificacion\" --web-dir www",
+    "cap:add:android": "npm i @capacitor/core @capacitor/android && npx cap add android",
+    "cap:add:ios": "npm i @capacitor/core @capacitor/ios && npx cap add ios",
+    "cap:sync": "npx cap sync"
+  },
+  "dependencies": {}
+}

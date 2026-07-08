@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+  <title>Clasificación de los peques</title>
+
+  <!-- Ionic (componentes web vía CDN). Lista para empaquetar como app móvil con Capacitor. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@7/css/ionic.bundle.css" />
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@7/dist/ionic/ionic.esm.js"></script>
+  <script nomodule src="https://cdn.jsdelivr.net/npm/@ionic/core@7/dist/ionic/ionic.js"></script>
+
+  <style>
+    :root {
+      --ion-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --app-gold: #ffd23f;
+      --app-silver: #cfd8dc;
+      --app-bronze: #e0a96d;
+    }
+    body { --ion-background-color: #f4f5f8; }
+    .team-card { margin: 12px; border-radius: 20px; text-align: center; padding: 18px 14px;
+      background: linear-gradient(135deg, #3880ff, #7044ff); color: #fff; }
+    .team-label { font-size: 13px; font-weight: 700; letter-spacing: .5px; opacity: .95; }
+    .team-total { font-size: 52px; font-weight: 900; line-height: 1.1; margin-top: 4px; }
+    .team-total span { font-size: 20px; font-weight: 700; opacity: .9; }
+    .team-today { font-size: 14px; font-weight: 700; margin-top: 2px; opacity: .95; }
+    .rank-card { margin: 10px 12px; border-radius: 18px; }
+    .rank-1 { border-left: 8px solid var(--app-gold); }
+    .rank-2 { border-left: 8px solid var(--app-silver); }
+    .rank-3 { border-left: 8px solid var(--app-bronze); }
+    .rank-row { display: flex; align-items: center; padding: 10px 14px; gap: 12px; }
+    .rank-medal { font-size: 30px; width: 44px; text-align: center; }
+    .rank-avatar { font-size: 30px; width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: #fff; flex: 0 0 auto; }
+    .rank-name { font-size: 19px; font-weight: 700; flex: 1; }
+    .rank-points { font-size: 26px; font-weight: 800; color: var(--ion-color-primary); }
+    .rank-points small { font-size: 13px; font-weight: 600; color: #888; }
+    .today-chip { font-size: 13px; color: #2dd36f; font-weight: 700; }
+    .child-block { margin: 10px 12px; border-radius: 16px; }
+    .child-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+    .child-avatar { font-size: 24px; width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: #fff; }
+    .child-total { margin-left: auto; font-weight: 800; color: var(--ion-color-primary); }
+    .task-btn { --border-radius: 12px; margin: 4px; height: auto; --padding-top: 8px; --padding-bottom: 8px; }
+    .task-btn .pts { font-weight: 800; margin-left: 6px; }
+    .empty { text-align: center; color: #90a4ae; padding: 40px 20px; }
+    .empty ion-icon { font-size: 54px; display: block; margin: 0 auto 10px; }
+    .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .5px; color: #90a4ae; margin: 18px 14px 6px; }
+    .log-row { font-size: 13px; color: #607d8b; }
+    .adj-grid { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 10px 12px; }
+    .date-input { font-size: 16px; font-weight: 700; border: 1px solid #c8d0dc;
+      border-radius: 10px; padding: 8px 10px; background: #fff; color: #333; }
+    .day-recap { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+    .day-recap .chip { font-size: 12px; padding: 4px 9px; border-radius: 20px; }
+    .day-recap .chip.pos { background: #d7f8e3; color: #12805c; }
+    .day-recap .chip.neg { background: #ffe0e5; color: #c0243c; }
+    .day-recap-empty { font-size: 12px; color: #b0bec5; padding: 0 14px 10px; }
+  </style>
+</head>
+<body>
+<ion-app>
+  <ion-header translucent="true">
+    <ion-toolbar color="primary">
+      <ion-title>🏆 Clasificación de los peques</ion-title>
+      <ion-buttons slot="end">
+        <ion-button id="btn-date" fill="clear"></ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+    <ion-toolbar color="primary">
+      <ion-segment id="tabs" value="ranking" scrollable="true">
+        <ion-segment-button value="ranking"><ion-label>🏅 Ranking</ion-label></ion-segment-button>
+        <ion-segment-button value="hoy"><ion-label>➕ Puntos de hoy</ion-label></ion-segment-button>
+        <ion-segment-button value="historial"><ion-label>📜 Historial</ion-label></ion-segment-button>
+        <ion-segment-button value="ajustes"><ion-label>⚙️ Ajustes</ion-label></ion-segment-button>
+      </ion-segment>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="ion-padding-bottom" fullscreen="true">
+    <div id="page-ranking"></div>
+    <div id="page-hoy" hidden></div>
+    <div id="page-historial" hidden></div>
+    <div id="page-ajustes" hidden></div>
+  </ion-content>
+</ion-app>
+
+<!-- Modal para elegir fecha -->
+<ion-modal id="date-modal">
+  <ng-template></ng-template>
+</ion-modal>
+
+<script>
+/* ============================================================
+   Clasificación de los peques — lógica de la app (sin servidor)
+   Datos en localStorage + copia de seguridad en JSON.
+   ============================================================ */
+
+const STORE_KEY = 'clasificacion_peques_v1';
+const AVATAR_COLORS = ['#3880ff','#eb445a','#2dd36f','#ffc409','#7044ff','#f4772e','#0cd1e8','#d33939'];
+const EMOJIS = ['🦁','🐯','🐶','🐱','🦊','🐼','🐵','🦄','🐸','🐧','🐢','🦖','🐝','🐙','🦉','🐬'];
+
+let state = load();
+let selectedDate = todayStr();
+
+/* ---------- almacenamiento ---------- */
+function todayStr(d = new Date()) {
+  const z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { console.warn('No se pudo leer el almacenamiento', e); }
+  // datos iniciales vacíos
+  return { children: [], tasks: [], entries: [] };
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) { console.error('No se pudo guardar', e); }
+}
+
+/* ---------- utilidades de datos ---------- */
+function childById(id) { return state.children.find(c => c.id === id); }
+function totalPoints(childId) {
+  return state.entries.filter(e => e.childId === childId).reduce((s, e) => s + e.points, 0);
+}
+function pointsOnDate(childId, date) {
+  return state.entries.filter(e => e.childId === childId && e.date === date).reduce((s, e) => s + e.points, 0);
+}
+function addEntry(childId, points, label, taskId = null) {
+  state.entries.push({ id: uid(), childId, points, label, taskId, date: selectedDate, ts: Date.now() });
+  save(); renderAll();
+}
+
+/* ---------- toast rápido ---------- */
+async function toast(message, color = 'success') {
+  const t = document.createElement('ion-toast');
+  t.message = message; t.duration = 1400; t.color = color; t.position = 'top';
+  document.body.appendChild(t);
+  await t.present();
+}
+
+/* ---------- alertas / prompts con Ionic ---------- */
+function alertInputs(header, inputs, okText = 'Guardar') {
+  return new Promise(resolve => {
+    const a = document.createElement('ion-alert');
+    a.header = header;
+    a.inputs = inputs;
+    a.buttons = [
+      { text: 'Cancelar', role: 'cancel', handler: () => resolve(null) },
+      { text: okText, handler: (data) => resolve(data) }
+    ];
+    document.body.appendChild(a);
+    a.present();
+    a.onDidDismiss().then(() => a.remove());
+  });
+}
+function confirmDialog(header, message) {
+  return new Promise(resolve => {
+    const a = document.createElement('ion-alert');
+    a.header = header; a.message = message;
+    a.buttons = [
+      { text: 'Cancelar', role: 'cancel', handler: () => resolve(false) },
+      { text: 'Sí', role: 'destructive', handler: () => resolve(true) }
+    ];
+    document.body.appendChild(a);
+    a.present();
+    a.onDidDismiss().then(() => a.remove());
+  });
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderAll() {
+  renderDateBtn();
+  renderRanking();
+  renderHoy();
+  renderHistorial();
+  renderAjustes();
+}
+
+function renderDateBtn() {
+  const btn = document.getElementById('btn-date');
+  const label = selectedDate === todayStr() ? 'Hoy' : selectedDate;
+  btn.textContent = '📅 ' + label;
+}
+
+/* ---- Ranking ---- */
+function renderRanking() {
+  const el = document.getElementById('page-ranking');
+  if (!state.children.length) {
+    el.innerHTML = emptyMsg('people-outline',
+      'Aún no hay peques', 'Ve a ⚙️ Ajustes para añadir a tus hijos.');
+    return;
+  }
+  const ranked = [...state.children]
+    .map(c => ({ ...c, total: totalPoints(c.id), today: pointsOnDate(c.id, selectedDate) }))
+    .sort((a, b) => b.total - a.total);
+
+  const teamTotal = state.entries.reduce((s, e) => s + e.points, 0);
+  const teamToday = state.children.reduce((s, c) => s + pointsOnDate(c.id, selectedDate), 0);
+  const medals = ['🥇', '🥈', '🥉'];
+  el.innerHTML = `
+    <ion-card class="team-card">
+      <div class="team-label">🙌 TOTAL DE LA FAMILIA · ¡Somos un equipo!</div>
+      <div class="team-total">${teamTotal}<span> pts</span></div>
+      ${teamToday ? `<div class="team-today">${teamToday > 0 ? '+' : ''}${teamToday} pts ${selectedDate === todayStr() ? 'hoy' : 'ese día'}</div>` : ''}
+    </ion-card>
+  ` + ranked.map((c, i) => `
+    <ion-card class="rank-card ${i < 3 ? 'rank-' + (i + 1) : ''}">
+      <div class="rank-row">
+        <div class="rank-medal">${medals[i] || (i + 1) + 'º'}</div>
+        <div class="rank-avatar" style="background:${c.color}">${c.emoji || '🙂'}</div>
+        <div class="rank-name">${escapeHtml(c.name)}</div>
+        <div class="rank-points">${c.total}<small> pts</small></div>
+      </div>
+      ${c.today ? `<div style="padding:0 14px 12px 100px" class="today-chip">
+        ${c.today > 0 ? '+' : ''}${c.today} pts ${selectedDate === todayStr() ? 'hoy' : 'ese día'}</div>` : ''}
+    </ion-card>
+  `).join('');
+}
+
+/* ---- Puntos de hoy ---- */
+function renderHoy() {
+  const el = document.getElementById('page-hoy');
+  if (!state.children.length) {
+    el.innerHTML = emptyMsg('people-outline', 'Aún no hay peques', 'Añádelos en ⚙️ Ajustes.');
+    return;
+  }
+  if (!state.tasks.length) {
+    el.innerHTML = emptyMsg('list-outline', 'Aún no hay tareas',
+      'Crea tareas con sus puntos en ⚙️ Ajustes.');
+    return;
+  }
+  el.innerHTML = `
+    <ion-item lines="full" color="light">
+      <ion-label>📅 Fecha de las tareas</ion-label>
+      <input type="date" class="date-input" max="${todayStr()}" value="${selectedDate}"
+        onchange="setDate(this.value)" />
+      ${selectedDate !== todayStr()
+        ? `<ion-button slot="end" size="small" fill="clear" onclick="setDate('${todayStr()}')">Hoy</ion-button>`
+        : ''}
+    </ion-item>
+    <div class="section-title">Registrando puntos del ${selectedDate === todayStr() ? 'día de hoy (' + selectedDate + ')' : selectedDate}</div>` +
+    state.children.map(c => {
+      const dayItems = state.entries.filter(e => e.childId === c.id && e.date === selectedDate).sort((a, b) => b.ts - a.ts);
+      const dayTotal = dayItems.reduce((s, e) => s + e.points, 0);
+      return `
+    <ion-card class="child-block">
+      <div class="child-head">
+        <div class="child-avatar" style="background:${c.color}">${c.emoji || '🙂'}</div>
+        <b>${escapeHtml(c.name)}</b>
+        <span class="child-total">${dayTotal > 0 ? '+' : ''}${dayTotal} pts</span>
+      </div>
+      <div style="padding:0 8px 8px">
+        ${state.tasks.map(t => {
+          const given = dayItems.filter(e => e.taskId === t.id).length;
+          return `
+          <ion-button class="task-btn" size="small"
+            color="${t.points >= 0 ? 'success' : 'danger'}" fill="${given ? 'solid' : 'outline'}"
+            onclick="onTask('${c.id}','${t.id}')">
+            ${escapeHtml(t.name)}<span class="pts">${t.points >= 0 ? '+' : ''}${t.points}</span>
+            ${given ? `<ion-badge color="light" style="margin-left:6px">✓${given > 1 ? '×' + given : ''}</ion-badge>` : ''}
+          </ion-button>`;
+        }).join('')}
+      </div>
+      ${dayItems.length ? `<div class="day-recap">
+        ${dayItems.map(e => `<span class="chip ${e.points >= 0 ? 'pos' : 'neg'}">${escapeHtml(e.label)} <b>${e.points >= 0 ? '+' : ''}${e.points}</b></span>`).join('')}
+      </div>` : '<div class="day-recap-empty">Aún sin puntos este día</div>'}
+      <div class="adj-grid">
+        <ion-button size="small" fill="clear" color="medium" onclick="onManual('${c.id}')">✏️ Ajuste manual</ion-button>
+        <ion-button size="small" fill="clear" color="medium" onclick="onUndo('${c.id}')">↩️ Deshacer último</ion-button>
+      </div>
+    </ion-card>
+  `;
+    }).join('');
+}
+
+/* ---- Historial ---- */
+function renderHistorial() {
+  const el = document.getElementById('page-historial');
+  if (!state.entries.length) {
+    el.innerHTML = emptyMsg('time-outline', 'Sin movimientos todavía', 'Registra puntos en ➕ Puntos de hoy.');
+    return;
+  }
+  // agrupar por día (fecha), días más recientes primero
+  const byDate = {};
+  state.entries.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const dates = Object.keys(byDate).sort().reverse();
+
+  const childOrder = {};
+  state.children.forEach((c, i) => childOrder[c.id] = i);
+
+  el.innerHTML = '<ion-list>' + dates.map(date => {
+    // ordenar por niño (según el orden de la lista de hijos) y, dentro de cada niño, por hora
+    const items = byDate[date].sort((a, b) =>
+      ((childOrder[a.childId] ?? 999) - (childOrder[b.childId] ?? 999)) || (b.ts - a.ts));
+    const dayTotal = items.reduce((s, e) => s + e.points, 0);
+    const dayLabel = date === todayStr() ? 'Hoy · ' + date : formatDate(date);
+    return `
+      <ion-item-divider sticky="true" color="light">
+        <ion-label><b>${dayLabel}</b></ion-label>
+        <ion-note slot="end" color="${dayTotal >= 0 ? 'success' : 'danger'}"><b>${dayTotal >= 0 ? '+' : ''}${dayTotal} pts</b></ion-note>
+      </ion-item-divider>` +
+      items.map(e => {
+        const c = childById(e.childId);
+        return `<ion-item>
+          <div class="child-avatar" slot="start" style="background:${c ? c.color : '#999'};width:34px;height:34px;font-size:18px">${c ? (c.emoji || '🙂') : '❓'}</div>
+          <ion-label>
+            <h3>${c ? escapeHtml(c.name) : '¿?'} — ${escapeHtml(e.label)}</h3>
+          </ion-label>
+          <ion-note slot="end" color="${e.points >= 0 ? 'success' : 'danger'}"><b>${e.points >= 0 ? '+' : ''}${e.points}</b></ion-note>
+          <ion-button slot="end" fill="clear" color="medium" onclick="deleteEntry('${e.id}')">🗑️</ion-button>
+        </ion-item>`;
+      }).join('');
+  }).join('') + '</ion-list>';
+}
+
+function formatDate(iso) {
+  const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dow = dias[dt.getDay()];
+  return `${dow.charAt(0).toUpperCase() + dow.slice(1)} · ${iso}`;
+}
+
+/* ---- Ajustes ---- */
+function renderAjustes() {
+  const el = document.getElementById('page-ajustes');
+  el.innerHTML = `
+    <div class="section-title">👦 Hijos</div>
+    <ion-list>
+      ${state.children.map(c => `
+        <ion-item>
+          <div class="child-avatar" slot="start" style="background:${c.color};width:34px;height:34px;font-size:18px">${c.emoji || '🙂'}</div>
+          <ion-label>${escapeHtml(c.name)} <span style="color:#90a4ae">· ${totalPoints(c.id)} pts totales</span></ion-label>
+          <ion-button slot="end" fill="clear" onclick="editChild('${c.id}')">✏️</ion-button>
+          <ion-button slot="end" fill="clear" color="danger" onclick="deleteChild('${c.id}')">🗑️</ion-button>
+        </ion-item>`).join('')}
+    </ion-list>
+    <ion-button expand="block" class="ion-margin" onclick="addChild()">➕ Añadir hijo</ion-button>
+
+    <div class="section-title">✅ Tareas y puntos</div>
+    <ion-list>
+      ${state.tasks.map(t => `
+        <ion-item>
+          <ion-label>${escapeHtml(t.name)}</ion-label>
+          <ion-note slot="end" color="${t.points >= 0 ? 'success' : 'danger'}"><b>${t.points >= 0 ? '+' : ''}${t.points} pts</b></ion-note>
+          <ion-button slot="end" fill="clear" onclick="editTask('${t.id}')">✏️</ion-button>
+          <ion-button slot="end" fill="clear" color="danger" onclick="deleteTask('${t.id}')">🗑️</ion-button>
+        </ion-item>`).join('')}
+    </ion-list>
+    <ion-button expand="block" class="ion-margin" onclick="addTask()">➕ Añadir tarea</ion-button>
+
+    <div class="section-title">💾 Copia de seguridad (tu "base de datos")</div>
+    <div class="ion-margin">
+      <ion-button expand="block" fill="outline" onclick="exportData()">⬇️ Guardar copia (JSON)</ion-button>
+      <ion-button expand="block" fill="outline" onclick="document.getElementById('importFile').click()">⬆️ Cargar copia (JSON)</ion-button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden onchange="importData(event)" />
+      <ion-button expand="block" fill="clear" color="danger" onclick="resetAll()">⚠️ Borrar todos los datos</ion-button>
+    </div>
+    <p style="text-align:center;color:#b0bec5;font-size:12px;padding:0 20px 30px">
+      Los datos se guardan automáticamente en este dispositivo. Haz una copia JSON de vez en cuando por seguridad.
+    </p>
+  `;
+}
+
+function emptyMsg(icon, title, sub) {
+  return `<div class="empty"><ion-icon name="${icon}"></ion-icon>
+    <h2>${title}</h2><p>${sub}</p></div>`;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+/* ============================================================
+   ACCIONES
+   ============================================================ */
+async function onTask(childId, taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  addEntry(childId, t.points, t.name, taskId);
+  const c = childById(childId);
+  toast(`${c.name}: ${t.points >= 0 ? '+' : ''}${t.points} pts · ${t.name}`, t.points >= 0 ? 'success' : 'danger');
+}
+
+async function onManual(childId) {
+  const data = await alertInputs('Ajuste manual', [
+    { name: 'points', type: 'number', placeholder: 'Puntos (ej: 5 o -3)' },
+    { name: 'label', type: 'text', placeholder: 'Motivo (opcional)' }
+  ], 'Aplicar');
+  if (!data) return;
+  const pts = parseInt(data.points, 10);
+  if (isNaN(pts) || pts === 0) return toast('Introduce un número válido', 'warning');
+  addEntry(childId, pts, data.label?.trim() || 'Ajuste manual');
+}
+
+async function onUndo(childId) {
+  const list = state.entries.filter(e => e.childId === childId && e.date === selectedDate).sort((a, b) => b.ts - a.ts);
+  if (!list.length) return toast('Nada que deshacer ese día', 'warning');
+  state.entries = state.entries.filter(e => e.id !== list[0].id);
+  save(); renderAll();
+  toast('Último movimiento deshecho', 'medium');
+}
+
+function deleteEntry(id) {
+  state.entries = state.entries.filter(e => e.id !== id);
+  save(); renderAll();
+}
+
+/* ---- gestión de hijos ---- */
+async function addChild() {
+  const data = await alertInputs('Nuevo hijo', [{ name: 'name', type: 'text', placeholder: 'Nombre' }]);
+  if (!data || !data.name?.trim()) return;
+  const i = state.children.length;
+  state.children.push({
+    id: uid(), name: data.name.trim(),
+    color: AVATAR_COLORS[i % AVATAR_COLORS.length],
+    emoji: EMOJIS[i % EMOJIS.length]
+  });
+  save(); renderAll(); toast('Hijo añadido');
+}
+async function editChild(id) {
+  const c = childById(id); if (!c) return;
+  const data = await alertInputs('Editar hijo', [
+    { name: 'name', type: 'text', value: c.name, placeholder: 'Nombre' },
+    { name: 'emoji', type: 'text', value: c.emoji, placeholder: 'Emoji (ej: 🦁)' }
+  ]);
+  if (!data) return;
+  if (data.name?.trim()) c.name = data.name.trim();
+  if (data.emoji?.trim()) c.emoji = data.emoji.trim();
+  save(); renderAll();
+}
+async function deleteChild(id) {
+  const c = childById(id); if (!c) return;
+  if (!await confirmDialog('Borrar hijo', `¿Borrar a ${c.name} y todos sus puntos?`)) return;
+  state.children = state.children.filter(x => x.id !== id);
+  state.entries = state.entries.filter(e => e.childId !== id);
+  save(); renderAll();
+}
+
+/* ---- gestión de tareas ---- */
+async function addTask() {
+  const data = await alertInputs('Nueva tarea', [
+    { name: 'name', type: 'text', placeholder: 'Nombre (ej: Hacer la cama)' },
+    { name: 'points', type: 'number', placeholder: 'Puntos (ej: 5)' }
+  ]);
+  if (!data || !data.name?.trim()) return;
+  const pts = parseInt(data.points, 10);
+  if (isNaN(pts)) return toast('Pon un número de puntos', 'warning');
+  state.tasks.push({ id: uid(), name: data.name.trim(), points: pts });
+  save(); renderAll(); toast('Tarea añadida');
+}
+async function editTask(id) {
+  const t = state.tasks.find(x => x.id === id); if (!t) return;
+  const data = await alertInputs('Editar tarea', [
+    { name: 'name', type: 'text', value: t.name, placeholder: 'Nombre' },
+    { name: 'points', type: 'number', value: t.points, placeholder: 'Puntos' }
+  ]);
+  if (!data) return;
+  if (data.name?.trim()) t.name = data.name.trim();
+  const pts = parseInt(data.points, 10);
+  if (!isNaN(pts)) t.points = pts;
+  save(); renderAll();
+}
+async function deleteTask(id) {
+  const t = state.tasks.find(x => x.id === id); if (!t) return;
+  if (!await confirmDialog('Borrar tarea', `¿Borrar la tarea "${t.name}"? (los puntos ya dados se mantienen)`)) return;
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  save(); renderAll();
+}
+
+/* ---- copia de seguridad ---- */
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `clasificacion_${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Copia guardada');
+}
+function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!obj.children || !obj.tasks || !obj.entries) throw new Error('formato');
+      state = obj; save(); renderAll(); toast('Copia cargada');
+    } catch (e) { toast('El archivo no es válido', 'danger'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+async function resetAll() {
+  if (!await confirmDialog('Borrar todo', 'Se borrarán hijos, tareas y puntos. ¿Seguro?')) return;
+  state = { children: [], tasks: [], entries: [] };
+  save(); renderAll();
+}
+
+/* ---- fecha ---- */
+function setDate(value) {
+  if (!value) return;
+  selectedDate = value;
+  renderAll();
+}
+async function pickDate() {
+  const data = await alertInputs('Ir a una fecha', [
+    { name: 'date', type: 'date', value: selectedDate }
+  ], 'Ir');
+  if (!data || !data.date) return;
+  selectedDate = data.date; renderAll();
+}
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const tabs = document.getElementById('tabs');
+  tabs.addEventListener('ionChange', (e) => {
+    const v = e.detail.value;
+    ['ranking', 'hoy', 'historial', 'ajustes'].forEach(p => {
+      document.getElementById('page-' + p).hidden = (p !== v);
+    });
+  });
+  document.getElementById('btn-date').addEventListener('click', pickDate);
+  renderAll();
+});
+</script>
+</body>
+</html>

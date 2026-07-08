@@ -1,0 +1,6 @@
+{
+  "appId": "com.familia.clasificacion",
+  "appName": "Clasificacion",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
