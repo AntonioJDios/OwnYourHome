@@ -15,3 +15,8 @@ clasificacion_*.json
 
 # Archivo temporal de prueba
 _synctest.txt
+
+# Variables de entorno / secretos (¡nunca subir a GitHub!)
+.env
+.env.*
+*.env

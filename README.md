@@ -1,57 +1,72 @@
 # 🏆 Clasificación de los peques
 
-App local para dar puntos a tus hijos según las tareas que hacen cada día, ver el ranking y enseñárselo. Al final del verano, según los puntos totales, decides la actividad.
+App para dar puntos a tus hijos según las tareas que hacen cada día, ver el ranking y enseñárselo. Al final del verano, según los puntos **totales de la familia**, decidís la actividad.
 
-Hecha con **Ionic** (componentes web) para que hoy funcione como web y, cuando quieras, se pueda empaquetar como **app móvil** (Android/iOS) sin reescribir nada.
-
-## Cómo usarla ahora (modo web)
-
-Abre `www/index.html` con **Chrome o Edge** (doble clic). Necesita conexión a internet la primera vez para cargar Ionic.
-
-Si quieres que funcione más fluido o sin depender del doble clic, arranca un servidor local (opcional, requiere Node):
-
-```
-npm run serve
-```
-
-y abre la dirección que te indique (normalmente http://localhost:3000).
+Hecha con **Ionic** (componentes web) para que funcione como web y, cuando quieras, se pueda empaquetar como **app móvil** (Android/iOS) con Capacitor. Los datos se guardan en **Supabase** (nube compartida) con copia local de seguridad.
 
 ## Cómo se usa
 
-1. **⚙️ Ajustes** → añade tus hijos y las tareas con sus puntos (los puntos pueden ser negativos para penalizaciones).
-2. **➕ Puntos de hoy** → pulsa las tareas que ha hecho cada uno. También hay "ajuste manual" y "deshacer".
-3. **🏅 Ranking** → total de puntos y medallas 🥇🥈🥉. Esta es la pantalla para enseñarles cada día.
-4. **📜 Historial** → todos los movimientos, con opción de borrar alguno.
-5. Con el botón **📅** de arriba puedes registrar puntos de otro día.
+1. **⚙️ Ajustes** → añade tus hijos y las tareas con sus puntos (los puntos pueden ser negativos para penalizaciones). Arriba verás si está en modo nube (compartido) o local.
+2. **➕ Puntos de hoy** → elige la fecha y pulsa las tareas que ha hecho cada uno. Lo ya registrado ese día aparece marcado. También hay "ajuste manual" y "deshacer".
+3. **🏅 Ranking** → total de la familia arriba y ranking individual con medallas 🥇🥈🥉. Esta es la pantalla para enseñarles cada día.
+4. **📜 Historial** → movimientos agrupados por día y ordenados por niño.
 
-## Los datos ("base de datos")
+## Datos: Supabase (compartido entre dispositivos)
 
-Los datos se guardan automáticamente en el propio dispositivo (almacenamiento del navegador). No hace falta base de datos.
+Sin configurar Supabase, la app funciona en **modo local** (cada dispositivo guarda sus propios datos). Para que los puntos sean **los mismos en el móvil, la tablet y el PC**, configura Supabase:
 
-Para tener una copia segura: **⚙️ Ajustes → Guardar copia (JSON)**. Ese archivo `.json` es tu base de datos; puedes volver a cargarlo con **Cargar copia (JSON)** (útil también para pasarlo a otro dispositivo).
+1. Crea un proyecto gratis en https://supabase.com
+2. Ve a **SQL Editor → New query**, pega el contenido de `supabase_setup.sql` y pulsa **Run**. Esto crea la tabla `estado` y sus permisos.
+3. Ve a **Settings → API** y copia:
+   - **Project URL** (algo como `https://xxxx.supabase.co`)
+   - **anon public** key
+4. Abre `www/index.html` y pega esos dos valores al principio del `<script>`:
 
-> Consejo: haz una copia JSON de vez en cuando, sobre todo antes de limpiar el navegador.
+   ```js
+   const SUPABASE_URL = 'https://xxxx.supabase.co';
+   const SUPABASE_ANON_KEY = 'ey....';
+   ```
 
-## Convertirla en app móvil más adelante (Capacitor)
+5. Recarga la app. En ⚙️ Ajustes debe aparecer **☁️ Conectado a la nube**.
 
-El proyecto ya está preparado. Con Node instalado:
+Los cambios se guardan en la nube y, gracias a *Realtime*, aparecen al instante en los demás dispositivos.
+
+> **Nota de seguridad:** la clave `anon` es pública (va dentro de la web). Con las políticas del script, cualquiera que conozca tu URL de la app podría leer/escribir los datos. Para uso familiar es suficiente. Si quisieras protegerlo más, se puede añadir un login de Supabase o una clave de familia.
+
+## Desplegar en Vercel
+
+La app es un sitio estático (`www/index.html`).
+
+**Desde GitHub (recomendado):** importa el repo en vercel.com → **Add New → Project**, pon **Framework Preset = Other** y **Root Directory = `www`**, deja Build/Output vacíos y **Deploy**. Cada `git push` la actualiza sola.
+
+**Con Vercel CLI:**
+
+```
+npm i -g vercel
+cd www
+vercel        # y luego  vercel --prod
+```
+
+> La app carga Ionic y Supabase desde un CDN, así que necesita conexión a internet.
+
+## Convertirla en app móvil (Capacitor)
 
 ```
 npm install @capacitor/core @capacitor/cli
 npx cap init            # ya hay capacitor.config.json
 npm run cap:add:android # o cap:add:ios (Mac)
-npx cap open android    # abre Android Studio para compilar el APK
+npx cap open android
 ```
-
-Capacitor empaqueta la carpeta `www` dentro de la app nativa. En el móvil ya no hay problema de CORS, así que puedes incluso servir Ionic localmente si quieres que funcione sin internet.
 
 ## Estructura
 
 ```
 clasificacion/
 ├─ www/
-│  └─ index.html        ← toda la app (interfaz + lógica)
+│  └─ index.html          ← toda la app (interfaz + lógica + Supabase)
+├─ supabase_setup.sql     ← script para crear la base de datos
 ├─ package.json
 ├─ capacitor.config.json
+├─ .gitignore
 └─ README.md
 ```
