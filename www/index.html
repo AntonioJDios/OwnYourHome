@@ -112,7 +112,15 @@
    Pega aquí los dos valores de tu proyecto (Supabase → Settings → API).
    Si los dejas vacíos, la app funciona en modo LOCAL (solo este dispositivo).
    ========================================================================= */
-const SUPABASE_URL = 'https://ouvnsnfldwnyqqcebpbp.supabase.co';
+// URL directa del proyecto Supabase.
+const SUPABASE_DIRECT = 'https://ouvnsnfldwnyqqcebpbp.supabase.co';
+// En Vercel (http/https) pasamos por un proxy del mismo origen (/sb) para
+// esquivar redes que bloquean supabase.co (p. ej. Cisco Umbrella corporativo):
+// el navegador solo habla con tu dominio de Vercel y Vercel reenvía a Supabase.
+// En local (file://) no hay proxy, así que conexión directa.
+const SUPABASE_URL = location.protocol.startsWith('http')
+  ? location.origin + '/sb'
+  : SUPABASE_DIRECT;
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91dm5zbmZsZHdueXFxY2VicGJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1MTE1NzUsImV4cCI6MjA5OTA4NzU3NX0.VWj0cRNJZkhv98MzpYbxjQmvgcJ38Iik-HOzVOKaRCk';
 /* ========================================================================= */
 
